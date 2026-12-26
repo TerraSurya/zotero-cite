@@ -53,6 +53,12 @@ agy plugin install "$output"
 
 Keep credentials and the runtime outside the checkout. After moving an existing installation, reuse its plugin ID and data directory.
 
+## Versioned artifacts
+
+PR and main checks build `zotero-cite-assets` after the native tests pass. The [workflow](.github/workflows/ci.yml) pins a shared archive validator by commit. A `vX.Y.Z` tag must match the manifest version. These checks upload temporary artifacts only. Tags and publication require separate approval.
+
+Check `COMMIT_SHA` against the checked-out revision (the test merge commit for a PR), run `sha256sum --check --strict SHA256SUMS` and unpack `zotero-cite-vX.Y.Z.tar.gz` into an empty directory. The version comes from `plugin.json`. Extract the archive and use `agy plugin validate ./zotero-cite --strict` followed by `agy plugin install ./zotero-cite`. Follow the runtime setup above. Both launchers and the requirements pin are included. The virtual environment, personal vault and credentials stay local.
+
 ## Source and licensing
 
 Imported from [Plugin Agent at `2faf592`](https://github.com/TerraSurya/plugin-agent/tree/2faf592ca6110263b069e1de532ca02f926b2765/platforms/antigravity/zotero-cite). See the [original commit history](https://github.com/TerraSurya/plugin-agent/commits/2faf592ca6110263b069e1de532ca02f926b2765/platforms/antigravity/zotero-cite) and [migration issue](https://github.com/TerraSurya/plugin-agent/issues/176). Submit future changes here.
