@@ -1,0 +1,42 @@
+name: Native plugin checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: project
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: TerraSurya/plugin-agent
+          ref: 2faf592ca6110263b069e1de532ca02f926b2765
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: for file in scripts/*.sh; do /bin/sh -n "$file" || exit 1; done
+      - run: python3 -m unittest discover -s tests -v
+      - name: Export runtime files
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/zotero-cite"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/zotero-cite"
+      - name: Validate with the pinned Antigravity builder
+        run: >-
+          python3 ../core/platforms/antigravity/.agents/plugins/agy-builder/scripts/validate_plugin.py
+          "$RUNNER_TEMP/zotero-cite" --strict --no-cli
